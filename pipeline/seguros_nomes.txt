@@ -1,0 +1,49 @@
+# Nomes amigáveis dos grupos econômicos da SUSEP (mesma lista do Mirante).
+# Formato: nome como vem da SUSEP | nome que aparece no painel
+# Pode editar à vontade. Grupos que não estão aqui usam o próprio nome da SUSEP.
+Talanx Ag | HDI | HDI Seguros OR Yelum Seguros
+Brasil | Banco do Brasil | "BB Seguridade"
+Bbmapfre | BB Seguros (Brasilseg) | Brasilseg OR "BB Seguros" OR "BB Mapfre"
+Bradesco | Bradesco Seguros | "Bradesco Seguros" OR "Bradesco Vida e Previdência"
+Caixa | Caixa Seguridade | "Caixa Seguridade" OR "Caixa Vida e Previdência"
+Itaú Unibanco | Itaú Seguros | "Itaú Seguros" OR "Itaú Vida e Previdência"
+Generalli | Generali | "Generali Brasil" seguros
+Icatu | Icatu | "Icatu Seguros"
+Zurich | Zurich | "Zurich Seguros" OR "Zurich Santander"
+Cardif | Cardif | "BNP Paribas Cardif" OR "Cardif Brasil"
+Porto Seguro | Porto | "Porto Seguro" seguradora OR "Porto Vida"
+SulAmérica | SulAmérica | SulAmérica seguros
+Mapfre | Mapfre | "Mapfre Seguros"
+Tokio Marine | Tokio Marine | "Tokio Marine Seguradora"
+Liberty | Liberty | "Liberty Seguros"
+Chubb | Chubb | "Chubb Seguros" Brasil
+Axa | AXA | "AXA no Brasil" OR "AXA Seguros"
+Santander | Santander Seguros | "Santander Auto" OR "Santander Seguros"
+Unimed | Seguros Unimed | "Seguros Unimed"
+Alfa | Alfa Seguradora | "Alfa Seguradora"
+Capemi | Capemisa | Capemisa
+Banco Pactual | BTG Pactual Seguros | "BTG Pactual" seguros
+Safra | Safra Seguros | "Safra Seguros"
+Sinaf | Sinaf | "Sinaf Seguros"
+Aplub | Aplub | Aplub
+Banestes | Banestes Seguros | "Banestes Seguros"
+J. Malucelli | Junto (J. Malucelli) | "Junto Seguros" OR "J. Malucelli"
+Ubf | UBF | "UBF Seguros"
+Gboex-Confianca | GBOEX | GBOEX
+Grupo Silvio Santos | Liderança (Silvio Santos) | "Liderança Capitalização"
+# Pelo código da SUSEP (g: grupo econômico, c: empresa sem grupo)
+g:00035 | Itaú Seguros | "Itaú Seguros" OR "Itaú Vida e Previdência"
+g:00230 | Caixa Seguridade | "Caixa Seguridade" OR "Caixa Vida e Previdência" OR "Caixa Seguradora"
+g:00019 | SulAmérica | SulAmérica seguros
+c:05070 | Zurich Santander Vida | "Zurich Santander"
+c:06564 | Zurich Santander Seguros | "Zurich Santander"
+c:06351 | MetLife | MetLife seguro Brasil
+c:03654 | Sicoob Seguradora | "Sicoob Seguradora"
+c:02101 | MAG Seguros | "MAG Seguros" OR "Mongeral Aegon"
+c:04367 | Prudential | "Prudential do Brasil"
+c:06513 | Chubb | "Chubb" seguros Brasil
+c:05177 | Allianz | "Allianz Seguros"
+c:03476 | XS3 Seguros | "XS3 Seguros"
+c:03646 | Ezze Seguros | "Ezze Seguros"
+c:06653 | Too Seguros | "Too Seguros"
+c:03069 | Pottencial | "Pottencial Seguradora"
