@@ -27,7 +27,10 @@ ANOS_HIST = 6   # quantos períodos de 12 meses para trás guardar (crescimento 
 # medidas de Ses_seguros.csv (em R$)
 MEDIDAS = {"emitido": "premio_emitido2", "ganho": "premio_ganho", "sinistro": "sinistro_ocorrido"}
 # contas de Ses_Balanco.csv (valores acumulados no ano). 518 = lucro líquido, 3333 = patrimônio líquido.
-CONTAS = {"6183": "pe", "4027": "pg", "11232": "sin", "11238": "ress", "518": "l", "3333": "pl"}
+CONTAS = {"6183": "pe", "4027": "pg", "11232": "sin", "11238": "ress", "518": "l", "3333": "pl",
+          # base do "% s/ PG+RGP" da Siscorp: prêmio ganho líquido do resseguro cedido + rendas ganhas de previdência
+          "11323": "rc", "11246": "vr", "6256": "vo", "7178": "rp", "6486": "cp"}
+PGR = ("pg", "rc", "vr", "vo", "rp", "cp")
 # contas extras para descobrir (receita de previdência, prêmio retido etc.): entram só no diagnóstico
 SEM_GRUPO = {"01225", "99999", ""}
 
@@ -401,6 +404,8 @@ def montar(S, assinatura):
                 "pg": mil(item(b_ult, c, "pg")), "pg0": mil(item(b_ant, c, "pg")),
                 "pe": mil(item(b_ult, c, "pe")), "pl": mil(item(b_ult, c, "pl")),
                 "ress": mil(item(b_ult, c, "ress")),
+                "pgr": mil(sum(item(b_ult, c, k) for k in PGR)), "pgr0": mil(sum(item(b_ant, c, k) for k in PGR)),
+                "rp": mil(item(b_ult, c, "rp")), "rp0": mil(item(b_ant, c, "rp")),
                 "la": {str(a): mil(item(f"{a}12", c, "l")) for a in range(2019, int(b_ult[:4])) if (f"{a}12", c) in bal},
             }
         e = {lid: [mil(x) for x in acc] for lid, acc in cia_acc.get(c, {}).items() if any(acc)}
@@ -440,7 +445,7 @@ def montar(S, assinatura):
     diag["contas_mercado"] = sorted([[k, mil(sum(v.values())), len(v)] for k, v in tu.items()], key=lambda x: -abs(x[1]))
     exemplos = {}
     for c, nm in S["nome_cia"].items():
-        if re.search(r"TOKIO|POTTENCIAL|XP VIDA|SUL ?AM[EÉ]RICA SEGUROS DE PESSOAS|BRASILPREV|CAIXA VIDA|ICATU SEGUROS", nm, re.I):
+        if re.search(r"TOKIO|POTTENCIAL|XP VIDA|SUL ?AM[EÉ]RICA SEGUROS DE PESSOAS|BRASILPREV|CAIXA VIDA|ICATU SEGUROS|JUNTO|AIG|SUHAI|FAIRFAX|LIBERTY|BRADESCO|MAPFRE|PORTO SEGURO CIA|ALLIANZ|HDI|YELUM|SANCOR|EZZE|ZURICH|ESSOR", nm, re.I):
             vals = {k: mil(v[c]) for k, v in tu.items() if c in v and v[c]}
             if vals:
                 exemplos[f"{c} {nm}"] = vals

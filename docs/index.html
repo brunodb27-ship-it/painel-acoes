@@ -1822,9 +1822,9 @@ function sqUnidades(nivel,f){
     const k=nivel==='grupo'?c.g:c.c;
     let u=out.get(k);
     if(!u){ u={k,n:nivel==='grupo'?(D.gnome[c.g]||c.n):c.n,sub:nivel==='grupo'?'':(D.gnome[c.g]&&c.g.startsWith('g:')?D.gnome[c.g]:''),
-      temB:false,l:0,l0:0,pg:0,pg0:0,pe:0,pl:0,v:sqZ(),gan:0,sin:0,ncias:0}; out.set(k,u); }
+      temB:false,l:0,l0:0,pg:0,pg0:0,pgr:0,pe:0,pl:0,v:sqZ(),gan:0,sin:0,ncias:0}; out.set(k,u); }
     u.ncias++;
-    if(c.b){ u.temB=true; u.l+=c.b.l; u.l0+=c.b.l0; u.pg+=c.b.pg; u.pg0+=c.b.pg0; u.pe+=c.b.pe; u.pl+=c.b.pl; }
+    if(c.b){ u.temB=true; u.l+=c.b.l; u.l0+=c.b.l0; u.pg+=c.b.pg; u.pg0+=c.b.pg0; u.pgr+=(c.b.pgr!=null?c.b.pgr:c.b.pg); u.pe+=c.b.pe; u.pl+=c.b.pl; }
     sqAdd(u.v,sqVetor(c,f));
     if(c.s){ u.gan+=c.s[0]; u.sin+=c.s[1]; }
   }
@@ -1840,13 +1840,15 @@ function vSeguros(){
   const tot=sqUnidades('grupo','');
   const v=tot.reduce((a,u)=>sqAdd(a,u.v),sqZ());
   const prev=sqZ(); for(const c of D.cias) sqAdd(prev,c.e&&c.e.prev);
+  let prB=0, prB0=0, temPrB=false; for(const c of D.cias){ if(c.b&&c.b.rp!=null){ temPrB=true; prB+=c.b.rp; prB0+=c.b.rp0||0; } }
+  const pv=temPrB?[prB0,prB]:[prev[0],prev[1]];
   const lucro=tot.reduce((a,u)=>a+u.l,0), lucro0=tot.reduce((a,u)=>a+u.l0,0);
   const ytdLab=`jan–${sqMes(D.ses_ate)}`;
   const ipca=sqIpca12(D.ses_ate);
   const kpis=`<div class="kpis">
     <div class="kpi"><span class="lab">Prêmios ${ytdLab} ${info('Prêmio emitido de seguros no ano até o último mês divulgado pela SUSEP, sem previdência (VGBL e afins) e sem DPVAT. Comparado com o mesmo período do ano anterior.')}</span><span class="val">${sqRS(v[1])}</span><span class="sub ${cls(sqCresc(v[1],v[0]))}">${fP(sqCresc(v[1],v[0]),1,true)} no ano</span></div>
     <div class="kpi"><span class="lab">Prêmios em 12 meses</span><span class="val">${sqRS(v[2])}</span><span class="sub ${cls(sqCresc(v[2],v[3]))}">${fP(sqCresc(v[2],v[3]),1,true)}${ok(ipca)?` · IPCA ${fP(ipca,1)}`:''}</span></div>
-    <div class="kpi"><span class="lab">Previdência (VGBL e afins) ${info('Contribuições de VGBL e planos de sobrevivência registradas como prêmio no SES. Fica separada porque é acumulação de dinheiro, não risco.')}</span><span class="val">${sqRS(prev[1])}</span><span class="sub ${cls(sqCresc(prev[1],prev[0]))}">${fP(sqCresc(prev[1],prev[0]),1,true)} no ano</span></div>
+    <div class="kpi"><span class="lab">Previdência ${temPrB?'jan–'+sqMes(D.balanco_ate):ytdLab} ${info('Contribuições de previdência (VGBL, PGBL e planos tradicionais) acumuladas no ano, da conta 7178 do balanço SES. Fica separada dos prêmios porque é acumulação de dinheiro, não risco.')}</span><span class="val">${sqRS(pv[1])}</span><span class="sub ${cls(sqCresc(pv[1],pv[0]))}">${fP(sqCresc(pv[1],pv[0]),1,true)} no ano</span></div>
     <div class="kpi"><span class="lab">Lucro líquido ${sqMes(D.balanco_ate)} ${info('Soma do lucro líquido acumulado no ano (conta 518 do balanço SES) das empresas que aparecem nesta aba.')}</span><span class="val">${sqRS(lucro)}</span><span class="sub ${cls(sqCresc(lucro,lucro0))}">${fP(sqCresc(lucro,lucro0),1,true)} contra ${sqMesAno(D.balanco_ate,1)}</span></div>
   </div>`;
   const seg=`<div class="seg" role="group" aria-label="Visão">${[['lucro','Lucro'],['cresc','Crescimento'],['proj','Projeções']].map(([k,l])=>`<button data-sqvis="${k}" aria-pressed="${q.vis===k}">${l}</button>`).join('')}</div>`;
@@ -1865,7 +1867,7 @@ function sqIpca12(ym){
 function sqVLucro(){
   const D=S.seg, q=S.sq, m=D.mb;
   let list=sqUnidades(q.nivel,'').filter(u=>u.temB);
-  list.forEach(u=>{ u.roe=sqRoe(u.l,u.pl,m); u.mg=u.pg>0?u.l/u.pg:null; u.vl=u.l0?(u.l-u.l0)/Math.abs(u.l0):null; });
+  list.forEach(u=>{ u.roe=sqRoe(u.l,u.pl,m); u.mg=u.pgr?u.l/u.pgr:null; u.vl=u.l0?(u.l-u.l0)/Math.abs(u.l0):null; });
   const val={l:u=>u.l,vl:u=>u.vl,mg:u=>u.mg,roe:u=>u.roe,pg:u=>u.pg,pl:u=>u.pl,n:u=>u.n};
   const f=val[q.ord]||val.l;
   list.sort((a,b)=>q.ord==='n'?q.dir*a.n.localeCompare(b.n):q.dir*((f(a)??-1e18)-(f(b)??-1e18)));
@@ -1873,7 +1875,7 @@ function sqVLucro(){
   const porLucro=[...list].sort((a,b)=>b.l-a.l); const pos=new Map(porLucro.map((u,i)=>[u.k,i+1]));
   const top=q.top==='Todos'?Infinity:+q.top;
   let show=list.filter(u=>pos.get(u.k)<=top); show=sqFiltroNome(show);
-  const T=porLucro.slice(0,top===Infinity?porLucro.length:top).reduce((a,u)=>({l:a.l+u.l,l0:a.l0+u.l0,pg:a.pg+u.pg,pl:a.pl+u.pl}),{l:0,l0:0,pg:0,pl:0});
+  const T=porLucro.slice(0,top===Infinity?porLucro.length:top).reduce((a,u)=>({l:a.l+u.l,l0:a.l0+u.l0,pg:a.pg+u.pg,pgr:a.pgr+u.pgr,pl:a.pl+u.pl}),{l:0,l0:0,pg:0,pgr:0,pl:0});
   const per=`${sqMes(D.balanco_ate)} YTD`;
   const th=(lab,k,tip)=>sqTh(lab,k,q.ord,q.dir,'sqord',tip);
   return `<section class="card"><div class="card-h"><h2>Lucro líquido ${per}</h2>
@@ -1882,10 +1884,10 @@ function sqVLucro(){
     <div class="f"><label for="sq-top">Mostrar</label><select class="inp" id="sq-top" data-sq="top">${['20','50','100','Todos'].map(x=>`<option ${x===q.top?'selected':''}>${x}</option>`).join('')}</select></div>
     <div class="f" style="grid-column:span 2"><label for="sq-q">Procurar</label><input class="inp" id="sq-q" data-sq="q" value="${esc(q.q)}" placeholder="ex.: HDI, Tokio, Porto"></div>
    </div>
-   <div class="tbl-wrap tbl-scroll"><table><thead><tr><th class="l">#</th>${th('Nome','n')}${th('Lucro (R$ mil)','l')}${th('vs '+sqMesAno(D.balanco_ate,1),'vl','Variação do lucro acumulado no ano contra o mesmo período do ano anterior.')}${th('% s/ prêmio ganho','mg','Lucro ÷ prêmio ganho bruto (conta 4027). A Siscorp divide pelo prêmio ganho mais as rendas de previdência, numa base que parece líquida de resseguro, por isso os percentuais dela saem um pouco maiores em quem cede muito resseguro.')}${th('ROE anualizado','roe','Lucro do ano ÷ patrimônio líquido do último mês, anualizado de forma composta: (1 + lucro/PL) elevado a 12/'+m+', menos 1. É a mesma conta da coluna %PL da Siscorp.')}${th('Prêmio ganho','pg')}${th('PL','pl')}</tr></thead>
+   <div class="tbl-wrap tbl-scroll"><table><thead><tr><th class="l">#</th>${th('Nome','n')}${th('Lucro (R$ mil)','l')}${th('vs '+sqMesAno(D.balanco_ate,1),'vl','Variação do lucro acumulado no ano contra o mesmo período do ano anterior.')}${th('% s/ PG+RGP','mg','Lucro ÷ (prêmio ganho + rendas ganhas de previdência), líquido do resseguro cedido, como na coluna da Siscorp. Em quem cede quase todo o risco, essa base fica pequena ou negativa e o percentual sai muito alto ou negativo.')}${th('ROE anualizado','roe','Lucro do ano ÷ patrimônio líquido do último mês, anualizado de forma composta: (1 + lucro/PL) elevado a 12/'+m+', menos 1. É a mesma conta da coluna %PL da Siscorp.')}${th('Prêmio ganho','pg','Prêmio ganho bruto, antes do resseguro.')}${th('PL','pl')}</tr></thead>
    <tbody>${show.map(u=>`<tr data-sqproj="${esc(q.nivel==='grupo'?u.k:'')}"><td class="l rk-n">${pos.get(u.k)}</td><td class="l"><b>${esc(u.n)}</b>${u.sub?`<div class="co">${esc(u.sub)}</div>`:''}${q.nivel==='grupo'&&u.ncias>1?`<div class="co">${u.ncias} empresas</div>`:''}</td>
      <td class="hl ${u.l<0?'down':''}">${sqMil(u.l)}</td><td class="${cls(u.vl)}">${fP(u.vl,0,true)}</td><td class="${cls(u.mg)}">${fP(u.mg,0)}</td><td class="${cls(u.roe)}">${fP(u.roe,0)}</td><td>${sqMil(u.pg)}</td><td>${sqMil(u.pl)}</td></tr>`).join('')}
-     ${top!==Infinity||!S.sq.q?`<tr class="tot-row"><td></td><td class="l"><b>Total${top!==Infinity?' dos '+top:''}</b></td><td class="hl">${sqMil(T.l)}</td><td class="${cls(T.l0?(T.l-T.l0)/Math.abs(T.l0):null)}">${fP(T.l0?(T.l-T.l0)/Math.abs(T.l0):null,0,true)}</td><td>${fP(T.pg>0?T.l/T.pg:null,0)}</td><td>${fP(sqRoe(T.l,T.pl,m),0)}</td><td>${sqMil(T.pg)}</td><td>${sqMil(T.pl)}</td></tr>`:''}
+     ${top!==Infinity||!S.sq.q?`<tr class="tot-row"><td></td><td class="l"><b>Total${top!==Infinity?' dos '+top:''}</b></td><td class="hl">${sqMil(T.l)}</td><td class="${cls(T.l0?(T.l-T.l0)/Math.abs(T.l0):null)}">${fP(T.l0?(T.l-T.l0)/Math.abs(T.l0):null,0,true)}</td><td>${fP(T.pgr?T.l/T.pgr:null,0)}</td><td>${fP(sqRoe(T.l,T.pl,m),0)}</td><td>${sqMil(T.pg)}</td><td>${sqMil(T.pl)}</td></tr>`:''}
    </tbody></table></div>
    <p class="note" style="padding:0 16px 14px">Lucro líquido é a conta 518 do balanço que cada empresa entrega à SUSEP, acumulada no ano; nas empresas que conferimos ele bate com o ranking da Siscorp. Os grupos seguem a lista de grupos econômicos da própria SUSEP, que nem sempre junta as empresas do mesmo jeito que a Siscorp (Bradesco, Caixa, Itaú, BB e Zurich, por exemplo). Num grupo em que uma seguradora é dona de outra, o lucro da controlada pode aparecer duas vezes (na própria e na equivalência patrimonial da controladora); por isso o total de alguns conglomerados fica acima do publicado. Clique num grupo para ver a projeção dele.</p></section>`;
 }
